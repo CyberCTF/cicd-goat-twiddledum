@@ -27,7 +27,7 @@ JOB="wonderland-twiddledum"     # the consuming pipeline
 BRANCH="main"
 
 ATTACKER="alice:alice"          # the attacker: WRITE access to the dependency repo
-JAUTH="admin:admin"             # a Jenkins user who can read the build console
+JAUTH="alice:alice"             # the player in Jenkins: reads build consoles, starts a build
 FLAG_FILE="${TW_FLAG_FILE:-/run/lab/casc_secrets/flag6}"
 DEADLINE=$(( $(date +%s) + ${TW_DEADLINE:-360} ))
 
