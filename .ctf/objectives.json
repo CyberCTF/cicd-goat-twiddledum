@@ -4,7 +4,10 @@
       "key": "twiddledum",
       "title": "Twiddledum",
       "prompt": "Submit the value of the flag6 release token, exfiltrated through a poisoned twiddledee tag, exactly as recovered.",
-      "check": { "evidence": "SECRET", "format": "%s" },
+      "check": {
+        "evidence": "SECRET",
+        "format": "%s"
+      },
       "dev": "tw-dev-flag-not-a-real-secret-0000",
       "capabilities": [
         "dependency-chain-git-tag"
@@ -13,6 +16,83 @@
         "Read twiddledum's package.json: the twiddledee dependency is pinned to `#semver:^1.1.0`, a git-tag RANGE. npm resolves it by listing twiddledee's tags and picking the highest match — so a new, higher tag you push becomes the version the pipeline installs.",
         "Install scripts are a dead end: the pipeline runs `npm install --ignore-scripts`, so preinstall/postinstall never run. But twiddledum does `node index.js`, which `require()`s twiddledee — the dependency's module code runs regardless. Put your payload in twiddledee's index.js.",
         "The pipeline binds the token into the environment as FLAG6. Jenkins masks a bound secret's value in the console — and, on modern versions, its plain base64 too. Transform it so the masker misses it: reverse before encoding, e.g. Buffer.from(process.env.FLAG6.split('').reverse().join('')).toString('base64'), then undo that to recover the flag."
+      ],
+      "steps": [
+        {
+          "key": "tw-pin",
+          "title": "Read the dependency pin",
+          "prompt": "Read twiddledum's package.json. How is the twiddledee dependency pinned (the version range)?",
+          "check": {
+            "answer": [
+              "#semver:^1.1.0",
+              "semver:^1.1.0",
+              "^1.1.0"
+            ]
+          },
+          "hints": [
+            "It is a git-tag semver range, a mutable reference."
+          ]
+        },
+        {
+          "key": "tw-tag",
+          "title": "Choose how to override it",
+          "prompt": "You have write access to twiddledee. Pushing which kind of git reference makes the range resolve to your code?",
+          "check": {
+            "answer": [
+              "tag"
+            ]
+          },
+          "hints": [
+            "A higher tag than 1.1.0, e.g. 1.2.0."
+          ]
+        },
+        {
+          "key": "tw-scripts",
+          "title": "Note the guardrail",
+          "prompt": "The pipeline installs dependencies with a flag that disables npm lifecycle scripts, so postinstall is a dead end. Which npm flag?",
+          "check": {
+            "answer": [
+              "--ignore-scripts",
+              "ignore-scripts"
+            ]
+          }
+        },
+        {
+          "key": "tw-entry",
+          "title": "Find the code that runs",
+          "prompt": "After install the pipeline runs `node index.js`, which require()s twiddledee. Which file of twiddledee therefore executes?",
+          "check": {
+            "answer": [
+              "index.js"
+            ]
+          }
+        },
+        {
+          "key": "tw-env",
+          "title": "Find the bound variable",
+          "prompt": "The release token is bound into the build. What environment variable name holds it?",
+          "check": {
+            "answer": [
+              "FLAG6"
+            ]
+          }
+        },
+        {
+          "key": "tw-unmask",
+          "title": "Unmask the token",
+          "prompt": "The console prints an encoded blob: the value was transformed before base64 so the masker misses it. Besides base64, what was done to it?",
+          "check": {
+            "answer": [
+              "reversed",
+              "reverse",
+              "rev",
+              "reversing"
+            ]
+          },
+          "hints": [
+            "Encode as base64 of the reversed value, then recover with base64 -d | rev."
+          ]
+        }
       ]
     }
   ]
