@@ -5,6 +5,7 @@
   "description": "A Jenkins pipeline builds the Wonderland/twiddledum Node app from Gitea, which depends on Wonderland/twiddledee through a mutable git-tag range (#semver:^1.1.0). With write access to the dependency, push a poisoned higher tag so its code runs in the twiddledum build and exfiltrates the flag6 release token (OWASP CICD-SEC-3, Dependency Chain Abuse).",
   "category": "cicd",
   "difficulty": 3,
+  "launch_minutes": 8,
   "evidence_kind": "SECRET",
   "capabilities": [
     "dependency-chain-git-tag"
